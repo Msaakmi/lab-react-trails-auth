@@ -13,9 +13,23 @@ function validToken(request) {
 }
 export const handlers = [
   http.post("/api/login", async ({ request }) => {
+
+    const { email, password } = await request.json()
+
+    if(!email || !password) {
+      return error(400, "Faltan datos obligatorios")
+    }
+
+    const user = users.find(user => user.email === email && user.password === password)
+
+    if(!user){
+      return error(401, "Los datos no corresponden a ningun usuario registrado")
+    }
+
+    const accessToken = createSession()
+    return HttpResponse.json({ accessToken }, { status: 200 })
     // TODO 1.1: Lee el JSON. Faltan campos → 400. Credenciales incorrectas → 401.
     // Si coinciden con un usuario, devuelve { accessToken } usando createSession().
-    return error(501, "Completa el login en MSW");
   }),
   http.post("/api/register", async ({ request }) => {
     // TODO 1.2: Lee name, email y password. Faltan campos → 400. Email repetido → 409.
